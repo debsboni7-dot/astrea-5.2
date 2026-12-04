@@ -1,0 +1,21 @@
+{
+  "repository": "debsboni7-dot/astrea-5.2",
+  "services": {
+    "github": {
+      "status": "connected",
+      "write_test": "pending"
+    },
+    "meshy": {
+      "status": "not_tested",
+      "model": "Meshy 6 Lite"
+    },
+    "higgsfield": {
+      "status": "not_tested"
+    }
+  },
+  "last_verified": null,
+  "notes": [
+    "Aucun secret ni jeton ne doit être stocké dans ce fichier.",
+    "Les statuts doivent être mis à jour uniquement après vérification réelle."
+  ]
+}
