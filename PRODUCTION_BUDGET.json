@@ -1,19 +1,21 @@
 {
   "currency": "credits",
   "meshy": {
-    "reported_initial_balance": 1000,
+    "balance_observed": 1055,
     "spending_cap": 1000,
     "spent": 0,
     "remaining_budget": 1000,
+    "outside_budget_reserve": 55,
     "glb_limit": 15,
     "glb_created": 0,
     "model": "Meshy 6 Lite"
   },
   "higgsfield": {
-    "reported_initial_balance": 50,
+    "balance_observed": 50,
     "spending_cap": 20,
     "spent": 0,
-    "remaining_budget": 20
+    "remaining_budget": 20,
+    "protected_reserve": 30
   },
   "rules": [
     "Vérifier le coût réel avant chaque opération payante.",
