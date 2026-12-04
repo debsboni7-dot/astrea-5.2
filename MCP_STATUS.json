@@ -3,17 +3,36 @@
   "services": {
     "github": {
       "status": "connected",
-      "write_test": "pending"
+      "write_test": "passed",
+      "last_test": "2026-12-04T17:53:43Z",
+      "authorizations": ["read", "write_contents"]
     },
     "meshy": {
-      "status": "not_tested",
-      "model": "Meshy 6 Lite"
+      "status": "connected",
+      "model": "Meshy 6 Lite",
+      "balance_verified": 1055,
+      "prices_verified": {
+        "image_to_3d": 30,
+        "image_to_3d_untextured": 20,
+        "geometry_meshy_6_lite": 5,
+        "texture_meshy_6_lite_2k": 10,
+        "remesh": 5,
+        "check_rigging": 1,
+        "rig_model": 5,
+        "animate_model_per_action": 3
+      },
+      "last_test": "2026-12-04T17:53:43Z",
+      "generation_tested": false
     },
     "higgsfield": {
-      "status": "not_tested"
+      "status": "connected",
+      "plan": "free",
+      "balance_verified": 50,
+      "last_test": "2026-12-04T17:53:43Z",
+      "generation_tested": false
     }
   },
-  "last_verified": null,
+  "last_verified": "2026-12-04T17:53:43Z",
   "notes": [
     "Aucun secret ni jeton ne doit être stocké dans ce fichier.",
     "Les statuts doivent être mis à jour uniquement après vérification réelle."
