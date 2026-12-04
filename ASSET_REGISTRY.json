@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "project": "ASTREA REBORN 5.2",
+  "glb_limit": 15,
+  "assets": [],
+  "notes": [
+    "Enregistrer chaque asset avant et après sa génération.",
+    "Un GLB correspond à un fichier modèle comptabilisé dans le plafond de 15."
+  ]
+}
