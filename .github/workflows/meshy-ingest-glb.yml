@@ -16,6 +16,9 @@ on:
         description: "Filename without extension (lowercase letters, numbers, _ and -)"
         required: true
         type: string
+  push:
+    paths:
+      - "tools/meshy-ingest-request.json"
 
 permissions:
   contents: write
@@ -26,6 +29,7 @@ concurrency:
 
 jobs:
   ingest:
+    if: github.event_name != 'push' || github.event.deleted == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,11 +42,25 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Read one-time push request
+        id: request
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          with open("tools/meshy-ingest-request.json", encoding="utf-8") as f:
+              d = json.load(f)
+          for k in ("task_id", "category", "filename"):
+              v = d.get(k)
+              if not isinstance(v, str) or not v:
+                  raise SystemExit("Invalid ingest request")
+              print(f"{k}={v}")
+          PY
       - name: Retrieve, validate and publish GLB
         env:
           MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
           MESHY_DOWNLOAD_HOSTS: ${{ vars.MESHY_DOWNLOAD_HOSTS }}
-          MESHY_TASK_ID: ${{ inputs.task_id }}
-          ASSET_CATEGORY: ${{ inputs.category }}
-          ASSET_FILENAME: ${{ inputs.filename }}
+          MESHY_TASK_ID: ${{ inputs.task_id || steps.request.outputs.task_id }}
+          ASSET_CATEGORY: ${{ inputs.category || steps.request.outputs.category }}
+          ASSET_FILENAME: ${{ inputs.filename || steps.request.outputs.filename }}
         run: python tools/ingest_meshy_glb.py
