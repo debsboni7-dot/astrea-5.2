@@ -48,11 +48,16 @@ jobs:
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import glob, json
-          files = sorted(glob.glob("tools/meshy-ingest-request*.json"))
-          if not files:
-              raise SystemExit("No ingest request file")
-          with open(files[-1], encoding="utf-8") as f:
-              d = json.load(f)
+          files = sorted(glob.glob("tools/meshy-ingest-request*.json"), reverse=True)
+          d = None
+          for path in files:
+              with open(path, encoding="utf-8") as f:
+                  candidate = json.load(f)
+              if candidate.get("model") == "meshy-6-lite":
+                  d = candidate
+                  break
+          if d is None:
+              raise SystemExit("No request with preverified meshy-6-lite model found")
           for k in ("task_id", "category", "filename", "model"):
               v = d.get(k)
               if not isinstance(v, str) or not v:
