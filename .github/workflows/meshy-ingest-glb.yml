@@ -18,7 +18,7 @@ on:
         type: string
   push:
     paths:
-      - "tools/meshy-ingest-request.json"
+      - "tools/meshy-ingest-request*.json"
 
 permissions:
   contents: write
@@ -47,8 +47,11 @@ jobs:
         if: github.event_name == 'push'
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          with open("tools/meshy-ingest-request.json", encoding="utf-8") as f:
+          import glob, json
+          files = sorted(glob.glob("tools/meshy-ingest-request*.json"))
+          if not files:
+              raise SystemExit("No ingest request file")
+          with open(files[-1], encoding="utf-8") as f:
               d = json.load(f)
           for k in ("task_id", "category", "filename"):
               v = d.get(k)
