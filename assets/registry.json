@@ -2,19 +2,7 @@
   "schema_version": "1.0",
   "project": "ASTREA REBORN 5.2",
   "glb_limit": 15,
-  "assets": [
-    {
-      "path": "assets/models/characters/soldate_futuriste_sans_casque.glb",
-      "category": "characters",
-      "filename": "soldate_futuriste_sans_casque.glb",
-      "sha256": "fdab6c0f8af5db6d9d2bcb1d614f63483aff07c7036cdd3e5007b84624a11a22",
-      "size_bytes": 21405044,
-      "status": "PUBLISHED",
-      "meshy_task_id": "01a17d26-6fd7-7645-9887-020bceb22cae",
-      "model": "meshy-6-lite",
-      "glb_version": 2
-    }
-  ],
+  "assets": [],
   "notes": [
     "Registre des modèles GLB publiés par le pipeline Meshy.",
     "Un seul enregistrement par chemin; conserver SHA-256, taille et statut.",
