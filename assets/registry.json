@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "project": "ASTREA REBORN 5.2",
+  "glb_limit": 15,
+  "assets": [],
+  "notes": [
+    "Registre des modèles GLB publiés par le pipeline Meshy.",
+    "Un seul enregistrement par chemin; conserver SHA-256, taille et statut.",
+    "Ne pas ajouter manuellement un GLB sans mettre à jour ce registre."
+  ]
+}
