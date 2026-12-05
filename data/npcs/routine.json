@@ -1,0 +1,1 @@
+{"npc_id":"guide_astrea","schedule":[{"from":6,"to":18,"activity":"village_square"},{"from":18,"to":6,"activity":"home"}],"dialogue":"guide_intro"}

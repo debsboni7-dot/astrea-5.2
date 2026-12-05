@@ -1,0 +1,1 @@
+{"id":"guide_intro","start":"hello","nodes":{"hello":{"text":"Bienvenue en Astrea. La route est dangereuse.","choices":[{"text":"Je vais explorer.","next":"farewell"},{"text":"Merci du conseil.","next":"farewell"}]},"farewell":{"text":"Que la lumière guide tes pas.","end":true}}}
