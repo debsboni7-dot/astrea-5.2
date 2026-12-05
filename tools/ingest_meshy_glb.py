@@ -108,10 +108,96 @@ def get_task(task_id, api_key):
     api_model = task.get("ai_model")
     if api_model is not None and api_model != expected_model:
         raise IngestError("Meshy API model metadata conflicts with the pre-verified model; refusing publication")
-    urls = task.get("model_urls")
-    if not isinstance(urls, dict) or not isinstance(urls.get("glb"), str):
-        raise IngestError("Meshy task has no GLB download URL")
     return task
+
+def mcp_download_url(task_id, api_key):
+    endpoint = "https://mcp.meshy.ai/mcp"
+    common = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
+
+    def post(payload, session_id=None, allow_empty=False):
+        headers = dict(common)
+        headers["Mcp-Protocol-Version"] = "2025-03-26"
+        if session_id:
+            headers["Mcp-Session-Id"] = session_id
+        body = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
+        try:
+            with OPENER.open(req, timeout=45) as response:
+                raw = response.read(2 * 1024 * 1024 + 1)
+                if len(raw) > 2 * 1024 * 1024:
+                    raise IngestError("Meshy MCP response exceeds size limit")
+                content_type = response.headers.get("Content-Type", "")
+                sid = response.headers.get("Mcp-Session-Id") or session_id
+        except urllib.error.HTTPError as exc:
+            raise IngestError(f"Meshy MCP request failed with HTTP {exc.code}") from None
+        except urllib.error.URLError:
+            raise IngestError("Meshy MCP request failed; connection details suppressed") from None
+        if not raw and allow_empty:
+            return None, sid
+        try:
+            if "text/event-stream" in content_type:
+                payloads = []
+                for line in raw.decode("utf-8").splitlines():
+                    if line.startswith("data:"):
+                        value = line[5:].strip()
+                        if value and value != "[DONE]":
+                            payloads.append(json.loads(value))
+                if not payloads:
+                    raise IngestError("Meshy MCP returned no JSON-RPC result")
+                return payloads[-1], sid
+            return json.loads(raw.decode("utf-8")), sid
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise IngestError("Meshy MCP returned invalid JSON") from None
+
+    init, session_id = post({
+        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": {"name": "astrea-github-actions", "version": "1.0.0"},
+        },
+    })
+    if not isinstance(init, dict) or "error" in init:
+        raise IngestError("Meshy MCP initialization failed")
+    post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session_id, allow_empty=True)
+    result, _ = post({
+        "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+        "params": {"name": "download_model", "arguments": {"task_id": task_id, "format": "glb"}},
+    }, session_id)
+    if not isinstance(result, dict) or "error" in result:
+        raise IngestError("Meshy MCP download_model call failed")
+    tool_result = result.get("result", {})
+    if tool_result.get("isError"):
+        raise IngestError("Meshy MCP refused the GLB download request")
+
+    def find_asset_url(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "url" and isinstance(item, str) and item.startswith("https://assets.meshy.ai/") and ".glb" in item:
+                    return item
+                found = find_asset_url(item)
+                if found:
+                    return found
+        elif isinstance(value, list):
+            for item in value:
+                found = find_asset_url(item)
+                if found:
+                    return found
+        elif isinstance(value, str) and value.startswith("{"):
+            try:
+                return find_asset_url(json.loads(value))
+            except json.JSONDecodeError:
+                return None
+        return None
+
+    url = find_asset_url(tool_result)
+    if not url:
+        raise IngestError("Meshy MCP did not return a usable GLB URL")
+    return url
 
 def download_glb(url, hosts):
     parsed = urllib.parse.urlsplit(url)
@@ -157,7 +243,7 @@ def main():
     if not hosts or any("/" in x or ":" in x or "@" in x for x in hosts):
         raise IngestError("Configure MESHY_DOWNLOAD_HOSTS with exact verified hostnames")
     task = get_task(task_id, api_key)
-    glb = download_glb(task["model_urls"]["glb"], hosts)
+    fresh_url = mcp_download_url(task_id, api_key)\n    glb = download_glb(fresh_url, hosts)
     info = validate_glb(glb)
     digest = hashlib.sha256(glb).hexdigest()
     relative = f"assets/models/{category}/{filename}.glb"
