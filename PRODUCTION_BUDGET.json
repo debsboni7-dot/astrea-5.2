@@ -8,7 +8,8 @@
     "outside_budget_reserve": 55,
     "glb_limit": 15,
     "glb_created": 0,
-    "model": "Meshy 6 Lite"
+    "model": "Meshy 6 Lite",
+    "glb_published": 1
   },
   "higgsfield": {
     "balance_observed": 50,
@@ -20,6 +21,7 @@
   "rules": [
     "Vérifier le coût réel avant chaque opération payante.",
     "Aucune dépense sans validation préalable de l'utilisateur.",
-    "Ne jamais dépasser les plafonds."
+    "Ne jamais dépasser les plafonds.",
+    "Le transfert d'un modèle Meshy déjà existant ne consomme pas de crédits de génération."
   ]
 }
