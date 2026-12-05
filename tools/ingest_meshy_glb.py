@@ -235,6 +235,7 @@ def main():
     category = os.environ.get("ASSET_CATEGORY", "").strip()
     filename = os.environ.get("ASSET_FILENAME", "").strip()
     raw_hosts = os.environ.get("MESHY_DOWNLOAD_HOSTS", "").strip()
+    expected_model = os.environ.get("MESHY_EXPECTED_MODEL", "").strip()
     if not api_key: raise IngestError("Missing GitHub Actions secret MESHY_API_KEY")
     if not TASK_RE.fullmatch(task_id): raise IngestError("Invalid Meshy task ID")
     if category not in CATEGORIES: raise IngestError("Invalid asset category")
