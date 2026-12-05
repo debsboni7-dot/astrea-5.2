@@ -1,0 +1,16 @@
+; ASTREA REBORN 5.2 — proposition Godot 4.x
+config_version=5
+
+[application]
+config/name="ASTREA REBORN 5.2"
+run/main_scene="res://game/world/test_astrea.tscn"
+
+[autoload]
+EventBus="*res://game/core/event_bus.gd"
+
+[physics]
+3d/default_gravity=9.8
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
