@@ -103,7 +103,8 @@ def get_task(task_id, api_key):
     if not isinstance(task, dict) or task.get("status") != "SUCCEEDED":
         raise IngestError("Meshy task is not SUCCEEDED")
     if task.get("ai_model") != "meshy-6-lite":
-        raise IngestError("Task model is not explicitly verified as meshy-6-lite; refusing publication")
+        model_fields = {k: task.get(k) for k in task if "model" in k.lower()}
+        raise IngestError(f"Task model is not explicitly verified as meshy-6-lite; model metadata={model_fields!r}; refusing publication")
     urls = task.get("model_urls")
     if not isinstance(urls, dict) or not isinstance(urls.get("glb"), str):
         raise IngestError("Meshy task has no GLB download URL")
