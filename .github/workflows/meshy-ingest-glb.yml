@@ -1,0 +1,48 @@
+name: Meshy GLB ingest
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: "Meshy Image-to-3D task ID (task must already be SUCCEEDED)"
+        required: true
+        type: string
+      category:
+        description: "Destination category"
+        required: true
+        type: choice
+        options: [characters, enemies, bosses, weapons, environment]
+      filename:
+        description: "Filename without extension (lowercase letters, numbers, _ and -)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: astrea-meshy-glb-ingest-main
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Retrieve, validate and publish GLB
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+          MESHY_DOWNLOAD_HOSTS: ${{ vars.MESHY_DOWNLOAD_HOSTS }}
+          MESHY_TASK_ID: ${{ inputs.task_id }}
+          ASSET_CATEGORY: ${{ inputs.category }}
+          ASSET_FILENAME: ${{ inputs.filename }}
+        run: python tools/ingest_meshy_glb.py
