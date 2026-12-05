@@ -187,6 +187,8 @@ def mcp_download_url(task_id, api_key):
                 found = find_asset_url(item)
                 if found:
                     return found
+        elif isinstance(value, str) and value.startswith("https://assets.meshy.ai/") and ".glb" in value:
+            return value
         elif isinstance(value, str) and value.startswith("{"):
             try:
                 return find_asset_url(json.loads(value))
