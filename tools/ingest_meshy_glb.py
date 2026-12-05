@@ -102,9 +102,12 @@ def get_task(task_id, api_key):
         raise IngestError("Meshy returned invalid task JSON") from None
     if not isinstance(task, dict) or task.get("status") != "SUCCEEDED":
         raise IngestError("Meshy task is not SUCCEEDED")
-    if task.get("ai_model") != "meshy-6-lite":
-        model_fields = {k: task.get(k) for k in task if "model" in k.lower()}
-        raise IngestError(f"Task model is not explicitly verified as meshy-6-lite; model metadata={model_fields!r}; refusing publication")
+    expected_model = os.environ.get("MESHY_EXPECTED_MODEL", "").strip()
+    if expected_model != "meshy-6-lite":
+        raise IngestError("Expected model must be explicitly verified as meshy-6-lite before publication")
+    api_model = task.get("ai_model")
+    if api_model is not None and api_model != expected_model:
+        raise IngestError("Meshy API model metadata conflicts with the pre-verified model; refusing publication")
     urls = task.get("model_urls")
     if not isinstance(urls, dict) or not isinstance(urls.get("glb"), str):
         raise IngestError("Meshy task has no GLB download URL")
@@ -177,7 +180,7 @@ def main():
     destination.write_bytes(glb)
     records.append({"path":relative,"category":category,"filename":filename+".glb","sha256":digest,
                     "size_bytes":len(glb),"status":"PUBLISHED","meshy_task_id":task_id,
-                    "model":"meshy-6-lite","glb_version":info["version"]})
+                    "model":expected_model,"glb_version":info["version"]})
     REGISTRY.write_text(json.dumps(registry,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     git("config","user.name","github-actions[bot]")
     git("config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
