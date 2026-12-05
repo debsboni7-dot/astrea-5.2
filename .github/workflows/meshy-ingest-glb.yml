@@ -53,7 +53,7 @@ jobs:
               raise SystemExit("No ingest request file")
           with open(files[-1], encoding="utf-8") as f:
               d = json.load(f)
-          for k in ("task_id", "category", "filename"):
+          for k in ("task_id", "category", "filename", "model"):
               v = d.get(k)
               if not isinstance(v, str) or not v:
                   raise SystemExit("Invalid ingest request")
@@ -64,6 +64,7 @@ jobs:
           MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
           MESHY_DOWNLOAD_HOSTS: ${{ vars.MESHY_DOWNLOAD_HOSTS }}
           MESHY_TASK_ID: ${{ inputs.task_id || steps.request.outputs.task_id }}
+          MESHY_EXPECTED_MODEL: ${{ steps.request.outputs.model || 'meshy-6-lite' }}
           ASSET_CATEGORY: ${{ inputs.category || steps.request.outputs.category }}
           ASSET_FILENAME: ${{ inputs.filename || steps.request.outputs.filename }}
         run: python tools/ingest_meshy_glb.py
