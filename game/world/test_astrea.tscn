@@ -1,6 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://game/characters/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://game/world/test_world.gd" id="2_world"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(80, 1, 80)
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(80, 1, 80)
@@ -10,6 +14,7 @@ radius = 0.45
 height = 1.8
 
 [node name="TestAstrea" type="Node3D"]
+script = ExtResource("2_world")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 
@@ -21,7 +26,7 @@ shadow_enabled = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
 position = Vector3(0, -0.5, 0)
-mesh = SubResource("BoxShape_ground")
+mesh = SubResource("BoxMesh_ground")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("BoxShape_ground")

@@ -7,6 +7,10 @@ run/main_scene="res://game/world/test_astrea.tscn"
 
 [autoload]
 EventBus="*res://game/core/event_bus.gd"
+GameState="*res://game/core/game_state.gd"
+SaveManager="*res://game/core/save_manager.gd"
+QuestManager="*res://game/quests/quest_manager.gd"
+DataDB="*res://game/core/data_db.gd"
 
 [physics]
 3d/default_gravity=9.8

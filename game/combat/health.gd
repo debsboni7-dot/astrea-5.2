@@ -6,4 +6,5 @@ func damage(amount: float, defense: float = 0.0) -> void:
 	current = CombatSystem.apply_damage(current, amount, defense)
 	changed.emit(current, maximum)
 func heal(amount: float) -> void:
-	current = minf(maximum, current + maxf(0.0, amount)); changed.emit(current, maximum)
+	current = minf(maximum, current + maxf(0.0, amount))
+	changed.emit(current, maximum)
