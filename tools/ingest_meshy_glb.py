@@ -243,7 +243,8 @@ def main():
     if not hosts or any("/" in x or ":" in x or "@" in x for x in hosts):
         raise IngestError("Configure MESHY_DOWNLOAD_HOSTS with exact verified hostnames")
     task = get_task(task_id, api_key)
-    fresh_url = mcp_download_url(task_id, api_key)\n    glb = download_glb(fresh_url, hosts)
+    fresh_url = mcp_download_url(task_id, api_key)
+    glb = download_glb(fresh_url, hosts)
     info = validate_glb(glb)
     digest = hashlib.sha256(glb).hexdigest()
     relative = f"assets/models/{category}/{filename}.glb"
