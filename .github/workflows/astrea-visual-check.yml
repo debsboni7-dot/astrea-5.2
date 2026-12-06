@@ -1,4 +1,4 @@
-name: ASTREA visual check
+name: ASTREA visual check and auto-repair
 
 on:
   push:
@@ -11,12 +11,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+  actions: read
 
 jobs:
   capture:
+    # Avoid a loop when the visual agent pushes its own repair commit.
+    if: ${{ !contains(github.event.head_commit.message || '', '[visual-agent]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,8 +38,14 @@ jobs:
           unzip -o /tmp/godot.zip -d /tmp/godot
           chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
 
+      - name: Run project validation
+        run: |
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --editor --quit
+          /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 --headless --path . --quit-after 300
+
       - name: Render ASTREA and capture screenshot
         run: |
+          mkdir -p artifacts
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 \
             --path . --script res://tools/capture_scene.gd
 
@@ -44,6 +54,76 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: astrea-visual-preview
-          path: artifacts/astrea-preview.png
+          path: artifacts/
           if-no-files-found: warn
+          retention-days: 14
+
+  visual-repair:
+    needs: capture
+    if: >-
+      needs.capture.result == 'success' &&
+      github.event_name != 'pull_request' &&
+      !contains(github.event.head_commit.message || '', '[visual-agent]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout the tested branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download screenshot evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: astrea-visual-preview
+          path: artifacts/visual-review
+
+      - name: Check whether Claude credentials are configured
+        id: credentials
+        env:
+          CLAUDE_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLAUDE_API_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Automatic visual repair skipped. Add ANTHROPIC_API_KEY in repository Actions secrets."
+          fi
+
+      - name: Ask Claude to inspect and repair ASTREA
+        if: steps.credentials.outputs.available == 'true'
+        uses: anthropics/claude-code-action@v1
+        env:
+          ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are the visual QA and repair engineer for ASTREA.
+            Inspect the screenshot(s) in artifacts/visual-review, especially astrea-preview.png,
+            and inspect the Godot project and recent changes.
+
+            Identify concrete visual or runtime defects visible in the screenshot or reported by
+            the project validation. Do not invent defects. If a real issue exists, fix it directly
+            in the repository. Prefer small, safe changes and preserve existing gameplay and assets.
+            Do not delete project files or replace real assets with placeholders.
+
+            After editing, run Godot headless validation and render a fresh screenshot if possible.
+            Review the new screenshot. If the fix causes a regression, revert that fix.
+            Add a concise report at artifacts/visual-review-report.md describing what was found,
+            what was changed, and what verification passed or failed.
+
+            Commit and push only verified fixes to the current branch, using a commit message
+            containing [visual-agent]. If no actionable defect is found, do not make a commit.
+            Never expose secrets. Never modify GitHub workflow permissions or repository secrets.
+          claude_args: >-
+            --allowedTools "Read,Edit,Write,Bash(git status *),Bash(git diff *),Bash(git add *),Bash(git commit *),Bash(git push *),Bash(/tmp/godot/Godot_v4.4.1-stable_linux.x86_64 *)"
+
+      - name: Upload repair report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astrea-visual-repair-report
+          path: artifacts/visual-review-report.md
+          if-no-files-found: ignore
           retention-days: 14
