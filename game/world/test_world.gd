@@ -99,10 +99,30 @@ func _build_interface() -> void:
  var canvas := CanvasLayer.new()
  canvas.process_mode = Node.PROCESS_MODE_ALWAYS
  add_child(canvas)
+ var hud_panel := PanelContainer.new()
+ hud_panel.name = "HUDPanel"
+ hud_panel.anchor_right = 0.70
+ hud_panel.offset_left = 14
+ hud_panel.offset_top = 14
+ hud_panel.offset_right = -8
+ hud_panel.offset_bottom = 142
+ var hud_style := StyleBoxFlat.new()
+ hud_style.bg_color = Color(0.055, 0.085, 0.11, 0.82)
+ hud_style.border_color = Color(0.62, 0.78, 0.76, 0.72)
+ hud_style.set_border_width_all(1)
+ hud_style.set_corner_radius_all(8)
+ hud_style.content_margin_left = 12
+ hud_style.content_margin_right = 12
+ hud_style.content_margin_top = 8
+ hud_style.content_margin_bottom = 8
+ hud_panel.add_theme_stylebox_override("panel", hud_style)
+ canvas.add_child(hud_panel)
  hud = Label.new()
- hud.position = Vector2(18, 16)
- hud.add_theme_font_size_override("font_size", 20)
- canvas.add_child(hud)
+ hud.name = "HUDText"
+ hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ hud.add_theme_font_size_override("font_size", 17)
+ hud.add_theme_color_override("font_color", Color(0.96, 0.98, 0.96))
+ hud_panel.add_child(hud)
 
  dialogue_layer = PanelContainer.new()
  dialogue_layer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -396,5 +416,5 @@ func _refresh_hud() -> void:
   return
  var time := "%02d:%02d" % [GameState.clock_minutes / 60, GameState.clock_minutes % 60]
  var quest: Dictionary = GameState.quests.get("first_hunt", {"state": "inactive", "step": 0})
- var hint := "Toucher : déplacer / caméra / commandes | E : interagir | J : attaquer | I : inventaire | Échap : pause"
+ var hint := "Joystick : déplacement | Glisser à droite : caméra | E : interagir | J : attaquer | I : inventaire | Échap : pause"
  hud.text = "PV %d/%d   Défense %d   Attaque %d   Endurance %d/%d   Astrea %s\nQuête : Première chasse — %s (%d/3)\n%s" % [int(player.hp), int(GameState.max_hp), int(player.defense_rating()), int(player.attack_damage()), int(player.stamina), int(player.max_stamina), time, str(quest.get("state", "inactive")), int(quest.get("step", 0)), hint]
