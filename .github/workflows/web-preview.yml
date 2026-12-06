@@ -28,7 +28,9 @@ jobs:
           use-dotnet: false
           include-templates: true
       - name: Export Web build
-        run: godot --headless --path . --export-release "Web" build/index.html
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Web" build/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
