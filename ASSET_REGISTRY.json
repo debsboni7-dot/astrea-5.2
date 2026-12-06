@@ -2,11 +2,109 @@
   "schema_version": "1.0",
   "project": "ASTREA REBORN 5.2",
   "glb_limit": 15,
-  "assets": [],
+  "assets": [
+    {
+      "id": "bridge_wood",
+      "path": "assets/models/nature/bridge_wood.glb",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c4d18edca61fbcb470cc3b9e6bf2499996699706cdee960c33dc1f741d23a4a2",
+      "size_bytes": 21900
+    },
+    {
+      "id": "fence_simple",
+      "path": "assets/models/nature/fence_simple.glb",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a18bb6eb2ff59074808588e6e6e7bb095239d30197850743cf73e626b1eb0361",
+      "size_bytes": 6924
+    },
+    {
+      "id": "plant_bush",
+      "path": "assets/models/nature/plant_bush.glb",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7ab4cbbec39f9cd48ee3abace749b23ef7fc693a071782beff89f52d69264f3d",
+      "size_bytes": 3856
+    },
+    {
+      "id": "rock_largeA",
+      "path": "assets/models/nature/rock_largeA.glb",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7ff02ecdf78ba9ea0936f881eb32204262be83f3e06f033f24ee215770e2d304",
+      "size_bytes": 8484
+    },
+    {
+      "id": "tree_default",
+      "path": "assets/models/nature/tree_default.glb",
+      "source_url": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "68f92e73613f84fa4ad57beb0c8822416df958a9ec3288e3c9ee6a533cfc1892",
+      "size_bytes": 11744
+    },
+    {
+      "id": "door-rotate-square-a",
+      "path": "assets/models/village/door-rotate-square-a.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "12675fba53441fb556772f8dadbfcb88bb2deb8c6d0e3d47f0c86bc364721918",
+      "size_bytes": 25616
+    },
+    {
+      "id": "floor",
+      "path": "assets/models/village/floor.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "fbe8e907e502381db5d9f87676ef9e34522e35fc95a401a754d3e4984819338b",
+      "size_bytes": 2832
+    },
+    {
+      "id": "roof-flat-center",
+      "path": "assets/models/village/roof-flat-center.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "8c4fc6fe46640b1f69818b668c8c3ecca03c9df6cacc698073774c716fac4a1f",
+      "size_bytes": 2864
+    },
+    {
+      "id": "wall-doorway-square",
+      "path": "assets/models/village/wall-doorway-square.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fc3ab4d17545ffcca24d73a77589d6f4816d2bd21b29614be3e0819c97f0410",
+      "size_bytes": 6308
+    },
+    {
+      "id": "wall-window-square",
+      "path": "assets/models/village/wall-window-square.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "099d332de4c632cb03692140f9a4004b5d6508cea6a7e3a80268564976cc8b7e",
+      "size_bytes": 8964
+    },
+    {
+      "id": "wall",
+      "path": "assets/models/village/wall.glb",
+      "source_url": "https://kenney.nl/assets/building-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "769a02a70327132ba864c04299631c65fb08e96e01e1796ba73ddf7f44679a36",
+      "size_bytes": 2664
+    }
+  ],
   "notes": [
-    "Registre des modèles GLB publiés dans le dépôt.",
-    "Aucun fichier .glb réel n'est présent sous assets/ dans cette branche.",
-    "Un GLB correspond à un fichier modèle comptabilisé dans le plafond de 15.",
-    "Conserver SHA-256, taille, statut et identifiant de tâche Meshy pour chaque modèle."
+    "Modèles gratuits CC0 sélectionnés des packs Kenney Nature Kit et Building Kit.",
+    "GLB Nature Kit convertis localement depuis les fichiers OBJ officiels; aucun modèle génératif."
   ]
 }

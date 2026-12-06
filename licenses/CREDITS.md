@@ -1,5 +1,5 @@
 # Crédits et licences des ressources
 
-Aucune ressource tierce n’a été ajoutée dans cette version. L’environnement, les éléments de décor, les matériaux, le joueur et les personnages de test sont produits par des primitives et scripts Godot présents dans le dépôt. Ils n’emploient aucun modèle téléchargé ou généré par IA.
+Les modèles de maison sont issus du [Building Kit de Kenney](https://kenney.nl/assets/building-kit) et les ponts, arbres, rochers et clôtures du [Nature Kit de Kenney](https://kenney.nl/assets/nature-kit). Les deux packs sont sous licence CC0 1.0. Les modèles OBJ du Nature Kit ont été convertis en GLB pour le projet; les modèles GLB du Building Kit sont utilisés tels quels. Aucun service payant ou génération IA n’a été utilisé.
 
-Le registre canonique `ASSET_REGISTRY.json` et son miroir `assets/registry.json` recensent zéro modèle GLB; limite projet : 15 fichiers GLB. Aucun crédit Meshy ou Higgsfield n’a été dépensé.
+Les notices de licence fournies par Kenney sont archivées dans `licenses/Kenney-Building-Kit-License.txt` et `licenses/Kenney-Nature-Kit-License.txt`. L’inventaire, les URL sources, les auteurs, licences, empreintes SHA-256 et tailles figurent dans `ASSET_REGISTRY.json` (miroir `assets/registry.json`). Total: 11 modèles GLB sur 15 autorisés.

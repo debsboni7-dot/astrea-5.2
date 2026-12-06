@@ -65,6 +65,20 @@ func _sphere(parent: Node, pos: Vector3, scale_value: Vector3, color: Color) -> 
  item.mesh = mesh
  parent.add_child(item)
 
+
+func _model(parent: Node, asset_path: String, node_name: String, position: Vector3, scale_value: Vector3 = Vector3.ONE) -> Node3D:
+ var packed := load(asset_path) as PackedScene
+ if packed == null:
+  return _box(parent, node_name + " fallback", position, Vector3(1, 1, 1), WOOD)
+ var instance := packed.instantiate() as Node3D
+ if instance == null:
+  return _box(parent, node_name + " fallback", position, Vector3(1, 1, 1), WOOD)
+ instance.name = node_name
+ instance.position = position
+ instance.scale = scale_value
+ parent.add_child(instance)
+ return instance
+
 func _build_environment() -> void:
  # Flat central clearing plus rounded, low collision mounds creates gentle terrain.
  _box(self, "Walkable Meadow", Vector3(0, -0.3, 0), Vector3(96, 0.6, 96), GRASS, true)
@@ -92,9 +106,11 @@ func _build_environment() -> void:
  plane.material = water_mat
  water.mesh = plane
  add_child(water)
- # Three simple, collidable wooden crossings span the river east-west.
+ # Trois franchissements praticables est-ouest; les GLB Kenney habillent les ponts.
+ # La place reste centrée aux coordonnées d’horaire d’Astrea (0, 0, -3).
  for z in [-24.0, 0.0, 24.0]:
   var bridge := _box(self, "Wooden Bridge", Vector3(0, 0.58, z), Vector3(8.2, 0.25, 2.4), Color(0.43, 0.25, 0.14), true)
+  _model(self, "res://assets/models/nature/bridge_wood.glb", "Kenney Bridge Deck", Vector3(0, 0.73, z), Vector3(1.0, 1.0, 1.0))
   for x in [-3.5, 3.5]:
    _box(bridge, "Bridge Rail", Vector3(x, 0.65, 0), Vector3(0.14, 0.5, 2.4), Color(0.28, 0.14, 0.08))
   for x in [-2.5, 0.0, 2.5]:
@@ -125,11 +141,18 @@ func _build_environment() -> void:
  for i in range(12):
   var stone := _box(self, "Path Stone", Vector3(6.8, 0.12, -18.0 + i * 2.0), Vector3(1.5, 0.18, 1.3), STONE, true)
   stone.rotation.y = float(i % 3) * 0.12
- # Simple timber fence along the village garden edges.
+ # Voie principale: pont est (z=0) vers la place, contournant l’eau et la zone de départ.
+ for i in range(5):
+  _box(self, "Village Main Road Stone", Vector3(3.8 - i, 0.08, 0), Vector3(0.95, 0.12, 1.25), Color(0.58, 0.55, 0.47))
+ for i in range(1, 4):
+  _box(self, "Square Approach Stone", Vector3(0, 0.08, -float(i)), Vector3(1.25, 0.12, 0.95), Color(0.58, 0.55, 0.47))
+ # Simple timber fence along les jardins, hors de la voie principale.
  for fence_z in [-21.0, -10.0]:
   for post_x in [7.0, 9.5, 12.0, 14.5, 17.0]:
    _box(self, "Garden Fence Post", Vector3(post_x, 0.65, fence_z), Vector3(0.16, 1.3, 0.16), WOOD, true)
   _box(self, "Garden Fence Rail", Vector3(12.0, 0.85, fence_z), Vector3(10.0, 0.16, 0.14), Color(0.41, 0.25, 0.15), true)
+  for segment_x in [8.0, 10.5, 13.0, 15.5]:
+   _model(self, "res://assets/models/nature/fence_simple.glb", "Kenney Garden Fence", Vector3(segment_x, 0.4, fence_z), Vector3(0.5, 0.5, 0.5))
  # Traditional home: collidable floor, walls, entry door and tiled roof.
  var house := Node3D.new()
  house.name = "Japanese House"
@@ -145,6 +168,19 @@ func _build_environment() -> void:
  _box(house, "Roof Eaves", Vector3(0, 3.55, 0), Vector3(11, 0.35, 9.5), ROOF)
  for i in range(9):
   _box(house, "Roof Tile Ridge", Vector3(-4.4 + i * 1.1, 3.78, 0), Vector3(0.9, 0.12, 8.6), Color(0.25, 0.29, 0.31))
+ # Deux façades de maisons modulaires Kenney, alignées sur la rue à l’est; la maison d’Astrea reste à (12,0,-15).
+ for house_pos in [Vector3(20, 0, -7), Vector3(20, 0, 8)]:
+  var frontage := Node3D.new()
+  frontage.name = "Kenney Village House"
+  frontage.position = house_pos
+  frontage.rotation.y = -PI / 2.0 # Entrée tournée vers l’ouest, côté place et rue.
+  add_child(frontage)
+  _model(frontage, "res://assets/models/village/floor.glb", "Floor", Vector3.ZERO, Vector3(3, 1, 3))
+  _model(frontage, "res://assets/models/village/wall-window-square.glb", "Rear Window Wall", Vector3(0, 1.5, -3), Vector3(3, 3, 1))
+  _model(frontage, "res://assets/models/village/wall.glb", "Side Wall A", Vector3(-3, 1.5, 0), Vector3(1, 3, 3))
+  _model(frontage, "res://assets/models/village/wall.glb", "Side Wall B", Vector3(3, 1.5, 0), Vector3(1, 3, 3))
+  _model(frontage, "res://assets/models/village/wall-doorway-square.glb", "Front Door Wall", Vector3(0, 1.5, 3), Vector3(3, 3, 1))
+  _model(frontage, "res://assets/models/village/roof-flat-center.glb", "Roof", Vector3(0, 3, 0), Vector3(3.3, 1, 3.3))
  # Torii gate near the stone trail.
  _box(self, "Torii Post", Vector3(8, 1.8, 11), Vector3(0.45, 3.6, 0.45), Color(0.69, 0.18, 0.12), true)
  _box(self, "Torii Post", Vector3(13, 1.8, 11), Vector3(0.45, 3.6, 0.45), Color(0.69, 0.18, 0.12), true)
@@ -156,17 +192,18 @@ func _build_environment() -> void:
   var tree := Node3D.new()
   tree.position = tree_positions[i]
   add_child(tree)
-  _cylinder(tree, "Trunk", Vector3(0, 1.15, 0), 2.3, 0.24, WOOD)
   var foliage := PINK if i % 3 == 0 else Color(0.22, 0.42, 0.24)
-  _sphere(tree, Vector3(0, 2.6, 0), Vector3(1.25, 1.3, 1.2), foliage)
-  _sphere(tree, Vector3(-0.55, 2.9, 0.25), Vector3(0.78, 0.84, 0.82), foliage.lightened(0.08))
+  var visual := _model(tree, "res://assets/models/nature/tree_default.glb", "Kenney Tree", Vector3.ZERO, Vector3.ONE)
+  if visual.get_child_count() == 0:
+   _cylinder(tree, "Trunk", Vector3(0, 1.15, 0), 2.3, 0.24, WOOD)
+   _sphere(tree, Vector3(0, 2.6, 0), Vector3(1.25, 1.3, 1.2), foliage)
  # Lanterns and rocks as recognizable silhouettes.
- for pos in [Vector3(5, 0, -19), Vector3(7, 0, 4), Vector3(15, 0, 5), Vector3(-6, 0, 14)]:
+ for pos in [Vector3(2.5, 0, -3.0), Vector3(-2.5, 0, -3.0), Vector3(7, 0, 4), Vector3(15, 0, 5), Vector3(-6, 0, 14)]:
   _box(self, "Stone Lantern Base", pos + Vector3(0, 0.3, 0), Vector3(0.8, 0.6, 0.8), STONE, true)
   _box(self, "Lantern Pillar", pos + Vector3(0, 1.0, 0), Vector3(0.35, 0.9, 0.35), Color(0.57, 0.54, 0.44), true)
   _box(self, "Lantern Cap", pos + Vector3(0, 1.6, 0), Vector3(0.85, 0.2, 0.85), Color(0.39, 0.40, 0.36))
  for pos in [Vector3(-5, 0.25, -8), Vector3(20, 0.35, 25), Vector3(-20, 0.3, 19), Vector3(5, 0.2, 30)]:
-  _sphere(self, pos, Vector3(1.1, 0.55, 0.8), Color(0.42, 0.44, 0.43))
+  _model(self, "res://assets/models/nature/rock_largeA.glb", "Kenney River Rock", pos, Vector3(0.7, 0.45, 0.7))
  # Mobile-friendly ambient outdoor lighting and soft atmospheric sky.
  var environment := WorldEnvironment.new()
  var env := Environment.new()
