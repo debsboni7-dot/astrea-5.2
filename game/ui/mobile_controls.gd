@@ -1,4 +1,5 @@
 extends CanvasLayer
+class_name MobileControls
 
 @export var show_on_desktop := false
 var joystick_id := -1
@@ -104,7 +105,7 @@ func _input(event: InputEvent) -> void:
     camera_touch_id = -1
  elif event is InputEventScreenDrag:
   if event.index == joystick_id:
-   joystick_vector = (event.position - joystick_origin).limit_length(90.0) / 90.0
+   joystick_vector = calculate_joystick_vector(joystick_origin, event.position, 90.0)
    _update_movement()
   elif event.index == camera_touch_id:
    var motion: Vector2 = event.position - camera_last
@@ -114,6 +115,11 @@ func _input(event: InputEvent) -> void:
     var pivot := player.get_node_or_null("CameraPivot")
     if pivot:
      pivot.rotation.x = clampf(pivot.rotation.x - motion.y * 0.004, -0.55, 0.65)
+
+func calculate_joystick_vector(origin: Vector2, current: Vector2, radius: float = 90.0) -> Vector2:
+ if radius <= 0.0:
+  return Vector2.ZERO
+ return (current - origin).limit_length(radius) / radius
 
 func _update_movement() -> void:
  Input.action_release("move_left"); Input.action_release("move_right")

@@ -2,6 +2,7 @@ extends Node
 var passed := 0
 var failed := 0
 func _ready() -> void:
+ _test_mobile_joystick()
  _test_inventory()
  _test_equipment()
  _test_damage_and_reactions()
@@ -13,6 +14,13 @@ func _ready() -> void:
  _test_playable_quest_flow()
  print("Résultat des tests : %d réussis, %d échoués, %d au total" % [passed, failed, passed + failed])
  get_tree().quit(1 if failed > 0 else 0)
+func _test_mobile_joystick() -> void:
+ var vector := MobileControls.new().calculate_joystick_vector(Vector2.ZERO, Vector2(45, -45), 90.0)
+ _check(vector.distance_to(Vector2(0.5, -0.5)) < 0.001, "mobile : vecteur joystick proportionnel")
+ var capped := MobileControls.new().calculate_joystick_vector(Vector2.ZERO, Vector2(180, 0), 90.0)
+ _check(capped == Vector2.RIGHT, "mobile : joystick plafonné au rayon")
+ _check(MobileControls.new().calculate_joystick_vector(Vector2.ZERO, Vector2.ONE, 0.0) == Vector2.ZERO, "mobile : rayon nul sans mouvement")
+
 func _test_inventory() -> void:
  var items: Array = InventorySystem.add([], "potion", 105, 99)
  _check(items.size() == 2 and items[0].count == 99 and items[1].count == 6, "inventaire : piles")
@@ -56,8 +64,11 @@ func _test_npc_dialogue_and_routine() -> void:
  _check(npc.current_activity == "village_square" and npc.schedule_target == Vector3(0, 0, -3), "NPC : destination place du village")
  npc.update_schedule(1320)
  _check(npc.current_activity == "home" and npc.schedule_target == Vector3(12, 0, -15), "NPC : destination maison la nuit")
- npc.interact(); _check(npc.in_dialogue and npc.node_id == "hello", "dialogue : démarrage JSON")
- npc.choose(1); _check(npc.node_id == "farewell" and not npc.in_dialogue, "dialogue : choix branché")
+ var emitted: Array = []
+ npc.dialogue_line.connect(func(speaker: String, text: String, choices: Array): emitted.append({"speaker":speaker, "text":text, "choices":choices}))
+ npc.interact(); _check(npc.dialogue.has("nodes") and npc.dialogue.get("start") == "hello", "dialogue : chargement JSON")
+ _check(npc.in_dialogue and npc.node_id == "hello" and not emitted.is_empty() and emitted[0].text.contains("Bienvenue"), "NPC : interaction et première réplique")
+ npc.choose(1); _check(npc.node_id == "farewell" and not npc.in_dialogue and emitted.size() == 2, "dialogue : avancer et terminer")
  npc.queue_free()
 func _test_enemy_state_damage() -> void:
  var enemy := AstreaEnemy.new(); add_child(enemy)
