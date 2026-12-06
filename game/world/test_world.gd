@@ -20,6 +20,8 @@ var inventory_selection := 0
 var clock_seconds := 0.0
 var mobile_controls: CanvasLayer
 var inventory_close_button: Button
+var pause_status: Label
+var pause_button: Button
 
 func _ready() -> void:
  player = get_node("Player")
@@ -30,21 +32,68 @@ func _ready() -> void:
  mobile_controls.player = player
  npc = AstreaNPC.new()
  npc.name = "GuideNPC"
- npc.position = Vector3(0, 1, -3)
+ npc.position = Vector3(0, 0, -3)
  add_child(npc)
+ npc.update_schedule(GameState.clock_minutes)
+ _add_character_visual(npc, Color(0.86, 0.45, 0.62), Color(0.95, 0.79, 0.67))
  npc.dialogue_line.connect(_on_dialogue_line)
  enemy = AstreaEnemy.new()
  enemy.name = "TrainingEnemy"
- enemy.position = Vector3(0, 1, 5)
+ enemy.position = Vector3(0, 0.85, 5)
  enemy.target_path = NodePath("../Player")
  enemy.add_to_group("enemies")
  add_child(enemy)
+ _add_character_visual(enemy, Color(0.48, 0.30, 0.24), Color(0.79, 0.56, 0.37))
  chest = PersistentChest.new()
  chest.name = "QuestChest"
- chest.position = Vector3(2, 1, 3)
+ chest.position = Vector3(2, 0.55, 3)
  add_child(chest)
+ _add_chest_visual(chest)
  _build_interface()
  _refresh_hud()
+
+func _add_character_visual(character: Node3D, outfit: Color, skin: Color) -> void:
+ var body := MeshInstance3D.new()
+ var body_mesh := CapsuleMesh.new()
+ body_mesh.radius = 0.38
+ body_mesh.height = 1.55
+ var material := StandardMaterial3D.new()
+ material.albedo_color = outfit
+ material.roughness = 0.85
+ body_mesh.material = material
+ body.mesh = body_mesh
+ body.position = Vector3(0, 0.78, 0)
+ character.add_child(body)
+ var head := MeshInstance3D.new()
+ var head_mesh := SphereMesh.new()
+ head_mesh.radius = 0.25
+ head_mesh.height = 0.5
+ var head_material := StandardMaterial3D.new()
+ head_material.albedo_color = skin
+ head_mesh.material = head_material
+ head.mesh = head_mesh
+ head.position = Vector3(0, 1.72, 0)
+ character.add_child(head)
+
+func _add_chest_visual(target: Node3D) -> void:
+ var box := MeshInstance3D.new()
+ var mesh := BoxMesh.new()
+ mesh.size = Vector3(1.1, 0.75, 0.75)
+ var material := StandardMaterial3D.new()
+ material.albedo_color = Color(0.43, 0.22, 0.12)
+ material.roughness = 0.75
+ mesh.material = material
+ box.mesh = mesh
+ target.add_child(box)
+ var lid := MeshInstance3D.new()
+ var lid_mesh := BoxMesh.new()
+ lid_mesh.size = Vector3(1.16, 0.12, 0.8)
+ var lid_material := StandardMaterial3D.new()
+ lid_material.albedo_color = Color(0.72, 0.49, 0.23)
+ lid_mesh.material = lid_material
+ lid.mesh = lid_mesh
+ lid.position.y = 0.42
+ target.add_child(lid)
 
 func _build_interface() -> void:
  var canvas := CanvasLayer.new()
@@ -103,12 +152,15 @@ func _build_interface() -> void:
 
  pause_layer = PanelContainer.new()
  pause_layer.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
- pause_layer.custom_minimum_size = Vector2(300, 180)
+ pause_layer.custom_minimum_size = Vector2(340, 260)
  var column := VBoxContainer.new()
  pause_layer.add_child(column)
  var title := Label.new()
  title.text = "Pause — ASTREA"
  column.add_child(title)
+ pause_status = Label.new()
+ pause_status.text = ""
+ column.add_child(pause_status)
  var save_button := Button.new()
  save_button.text = "Sauvegarder"
  save_button.pressed.connect(_save)
@@ -118,6 +170,7 @@ func _build_interface() -> void:
  load_button.pressed.connect(_load)
  column.add_child(load_button)
  var resume_button := Button.new()
+ pause_button = resume_button
  resume_button.text = "Reprendre"
  resume_button.pressed.connect(_toggle_pause)
  column.add_child(resume_button)
@@ -129,8 +182,9 @@ func _build_interface() -> void:
 func _process(delta: float) -> void:
  clock_seconds += delta
  if clock_seconds >= 5.0:
-  clock_seconds = 0.0
+  clock_seconds -= 5.0
   GameState.clock_minutes = (GameState.clock_minutes + 10) % 1440
+  npc.update_schedule(GameState.clock_minutes)
   _refresh_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -303,15 +357,39 @@ func _toggle_pause() -> void:
  get_tree().paused = not get_tree().paused
  pause_layer.visible = get_tree().paused
  if get_tree().paused:
+  mobile_controls.visible = false
+ else:
+  mobile_controls.visible = true
+ if get_tree().paused:
   pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 
+func _on_mobile_button(action: String) -> void:
+ if action == "pause":
+  _toggle_pause()
+ elif action == "inventory":
+  if inventory_layer.visible: inventory_layer.hide()
+  else: inventory_selection = 0; _refresh_inventory(); inventory_layer.show()
+ elif action == "interact":
+  _interact_nearest()
+ elif action == "attack":
+  var target := get_tree().get_first_node_in_group("enemies")
+  if target != null and player.global_position.distance_to(target.global_position) < 3.0:
+   target.take_damage(player.attack_damage(), "physical")
+  _refresh_hud()
+ elif action in ["jump", "dodge"]:
+  Input.action_press(action)
+
 func _save() -> void:
- SaveManager.save_game()
+ pause_status.text = "Partie sauvegardée." if SaveManager.save_game() else "Échec de sauvegarde."
 
 func _load() -> void:
- SaveManager.load_game()
- _refresh_inventory()
- _refresh_hud()
+ var loaded := SaveManager.load_game()
+ pause_status.text = "Partie chargée." if loaded else "Aucune sauvegarde valide."
+ if loaded:
+  player.hp = GameState.player_hp
+  npc.update_schedule(GameState.clock_minutes)
+  _refresh_inventory()
+  _refresh_hud()
 
 func _refresh_hud() -> void:
  if not is_instance_valid(hud) or not is_instance_valid(player):

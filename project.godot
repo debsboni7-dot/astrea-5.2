@@ -17,6 +17,7 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
+window/vsync/vsync_mode=0
 
 [physics]
 3d/default_gravity=9.8
@@ -39,8 +40,9 @@ equip={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":70)]}
 pointing/emulate_touch_from_mouse=true
 
 [astrea]
-mobile/show_controls_on_desktop=false
+mobile/show_controls_on_desktop=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false

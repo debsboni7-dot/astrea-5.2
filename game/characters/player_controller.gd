@@ -38,6 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
    enemy.take_damage(attack_damage(), "physical")
 
 func _physics_process(delta: float) -> void:
+ if get_tree().paused:
+  return
  if GameState.dialogue_open:
   velocity.x = 0.0; velocity.z = 0.0
   move_and_slide()

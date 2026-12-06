@@ -18,14 +18,14 @@ script = ExtResource("2_world")
 [node name="AstreaEnvironment" parent="." instance=ExtResource("3_environment")]
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1.65, 0)
+position = Vector3(0, 1.0, 0)
 script = ExtResource("1_player")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("Shape_player")
 
 [node name="PlaceholderVisual" type="MeshInstance3D" parent="Player"]
-position = Vector3(0, 0.9, 0)
+position = Vector3(0, 0, 0)
 mesh = SubResource("Mesh_player")
 
 [node name="CameraPivot" type="Node3D" parent="Player"]

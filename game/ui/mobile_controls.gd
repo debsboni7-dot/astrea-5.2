@@ -48,18 +48,18 @@ func _build_controls() -> void:
  status.add_theme_font_size_override("font_size", 12)
  root.add_child(status)
  var buttons := [
-  {"label":"J · Attack", "action":"attack", "pos":Vector2(-206,-184)},
-  {"label":"E · Interact", "action":"interact", "pos":Vector2(-206,-128)},
-  {"label":"Jump", "action":"jump", "pos":Vector2(-206,-72)},
-  {"label":"Dodge", "action":"dodge", "pos":Vector2(-206,-16)},
-  {"label":"Sprint · toggle", "action":"sprint", "pos":Vector2(-206,40)},
-  {"label":"I · Bag", "action":"inventory", "pos":Vector2(-206,96)},
-  {"label":"Ⅱ · Pause", "action":"pause", "pos":Vector2(-206,152)},
+  {"label":"Attack", "action":"attack", "pos":Vector2(-198,-376)},
+  {"label":"Interact", "action":"interact", "pos":Vector2(-198,-322)},
+  {"label":"Jump", "action":"jump", "pos":Vector2(-198,-268)},
+  {"label":"Dodge", "action":"dodge", "pos":Vector2(-198,-214)},
+  {"label":"Sprint", "action":"sprint", "pos":Vector2(-198,-160)},
+  {"label":"Inventory", "action":"inventory", "pos":Vector2(-198,-106)},
+  {"label":"Pause", "action":"pause", "pos":Vector2(-198,-52)},
  ]
  for data in buttons:
   var button := Button.new()
   button.text = data.label
-  button.size = Vector2(174, 48)
+  button.size = Vector2(178, 48)
   button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
   button.position = data.pos
   button.focus_mode = Control.FOCUS_NONE

@@ -7,6 +7,9 @@ signal dialogue_line(speaker: String, text: String, choices: Array)
 var dialogue: Dictionary = {}
 var node_id := ""
 var in_dialogue := false
+var schedule_target := Vector3.ZERO
+var current_activity := "idle"
+var _routine_initialized := false
 
 func _ready() -> void:
  dialogue = DataDB.load_json(dialogue_path)
@@ -19,6 +22,24 @@ func routine_activity(minutes: int) -> String:
   if (start <= finish and hour >= start and hour < finish) or (start > finish and (hour >= start or hour < finish)):
    return str(slot.get("activity", "idle"))
  return "idle"
+
+func schedule_position(activity: String) -> Vector3:
+ match activity:
+  "village_square": return Vector3(0, 0, -3)
+  "home": return Vector3(12, 0, -15)
+  _: return Vector3.ZERO
+
+func update_schedule(minutes: int) -> void:
+ current_activity = routine_activity(minutes)
+ schedule_target = schedule_position(current_activity)
+ _routine_initialized = true
+
+func _process(delta: float) -> void:
+ if not _routine_initialized:
+  update_schedule(GameState.clock_minutes)
+ var target := schedule_target
+ target.y = global_position.y
+ global_position = global_position.move_toward(target, 1.8 * delta)
 
 func interact() -> void:
  var quest: Dictionary = GameState.quests.get("first_hunt", {})
