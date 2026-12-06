@@ -16,3 +16,8 @@ Les routines NPC restent consultatives; l’interface est une tranche de validat
 
 ## Politique assets
 Respecter la limite documentée de 15 GLB. Aucun GLB généré dans cette tranche. Aucun workflow, registre d’assets ni `tools/` modifié; aucun fichier supprimé.
+
+## Cible mobile
+La cible du projet est désormais le mobile (Android visé pour une étape ultérieure; aucun export Android n’est configuré ou livré ici). Le projet utilise l’orientation paysage, `canvas_items` pour l’adaptation d’interface, le rendu Godot Compatibility et l’émulation tactile à la souris pour les essais sur ordinateur. Le pavé tactile virtuel à gauche contrôle le déplacement, le glissement dans la zone droite oriente la caméra et des boutons tactiles déclenchent attaque (J), interaction (E), saut, esquive, sprint, inventaire (I) et pause. Les choix de dialogue et les objets de l’inventaire sont également des boutons tactiles. Les commandes tactiles s’affichent automatiquement sur un appareil tactile; `astrea/mobile/show_controls_on_desktop` (ou l’option `show_on_desktop` du script) les active pour des essais desktop. Le sprint mobile est un bouton bascule.
+
+L’environnement `game/world/astrea_environment.tscn` est réutilisable et construit en primitives: clairière et collines avec collision, rivière, trois ponts, maison et porche, chemin, torii, lanternes et arbres à couronnes vertes/roses. Les objets répétitifs sont de faible complexité; les matériaux translucides et l’éclairage restent simples pour le mobile.

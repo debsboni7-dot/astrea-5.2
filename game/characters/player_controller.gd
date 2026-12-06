@@ -15,7 +15,8 @@ func _ready() -> void:
  stamina = max_stamina
  hp = GameState.player_hp
  add_to_group("player")
- Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ if not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile"):
+  Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func attack_damage() -> float:
  return 20.0 + InventorySystem.equipment_stat(GameState.equipment, "attack")
@@ -29,7 +30,7 @@ func take_damage(amount: float) -> void:
  EventBus.health_changed.emit(hp, GameState.max_hp)
 
 func _unhandled_input(event: InputEvent) -> void:
- if event.is_action_pressed("pause"):
+ if event.is_action_pressed("pause") and not DisplayServer.is_touchscreen_available() and not OS.has_feature("mobile"):
   Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
  if event.is_action_pressed("attack"):
   var enemy := get_tree().get_first_node_in_group("enemies")
