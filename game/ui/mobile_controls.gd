@@ -42,11 +42,6 @@ func _build_controls() -> void:
  stick_center.add_theme_font_size_override("font_size", 45)
  stick_center.add_theme_color_override("font_color", Color(0.92, 0.95, 0.88, 0.74))
  stick_base.add_child(stick_center)
- var status := Label.new()
- status.text = "MOBILE INPUT"
- status.position = Vector2(22, 72)
- status.add_theme_font_size_override("font_size", 12)
- root.add_child(status)
  var buttons := [
   {"label":"Attack", "action":"attack", "pos":Vector2(-198,-376)},
   {"label":"Interact", "action":"interact", "pos":Vector2(-198,-322)},
