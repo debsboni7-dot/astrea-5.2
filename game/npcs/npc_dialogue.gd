@@ -1,6 +1,7 @@
 extends Node3D
 class_name AstreaNPC
-signal dialogue_line(text: String, choices: Array)
+signal dialogue_line(speaker: String, text: String, choices: Array)
+@export var speaker_name := "Astrea"
 @export var npc_id := "guide_astrea"
 @export var dialogue_path := "res://data/dialogue.json"
 var dialogue: Dictionary = {}
@@ -48,4 +49,4 @@ func _show_node() -> void:
  if bool(n.get("end", false)): in_dialogue = false
 
 func _emit_line(text: String, choices: Array) -> void:
- dialogue_line.emit(text, choices)
+ dialogue_line.emit(speaker_name, text, choices)

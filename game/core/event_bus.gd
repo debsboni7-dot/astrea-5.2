@@ -20,6 +20,11 @@ func _ready() -> void:
 	_add_key_action("attack", [KEY_J])
 	_add_key_action("interact", [KEY_E])
 	_add_key_action("inventory", [KEY_I])
+	_add_key_action("ui_up", [KEY_UP, KEY_W])
+	_add_key_action("ui_down", [KEY_DOWN, KEY_S])
+	_add_key_action("ui_confirm", [KEY_ENTER, KEY_KP_ENTER, KEY_E])
+	_add_key_action("equip", [KEY_F])
+	_add_key_action("ui_cancel", [KEY_ESCAPE])
 	_add_key_action("pause", [KEY_ESCAPE])
 
 func _add_key_action(action: String, keys: Array) -> void:

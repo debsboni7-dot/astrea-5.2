@@ -3,6 +3,7 @@ var passed := 0
 var failed := 0
 func _ready() -> void:
  _test_inventory()
+ _test_equipment()
  _test_damage_and_reactions()
  _test_quest()
  _test_save_roundtrip()
@@ -17,6 +18,17 @@ func _test_inventory() -> void:
  _check(items.size() == 2 and items[0].count == 99 and items[1].count == 6, "inventaire : piles")
  InventorySystem.add(items, "potion", 1, 99)
  _check(items[1].count == 7, "inventaire : fusion de pile")
+
+func _test_equipment() -> void:
+ var items: Array = [{"id":"epee_essai", "count":1}, {"id":"armure_cuir", "count":1}]
+ var equipment := {"weapon":"", "armor":""}
+ _check(InventorySystem.equip(items, equipment, "epee_essai"), "équipement : lame équipée")
+ _check(items.size() == 1 and equipment.weapon == "epee_essai", "équipement : retrait du sac")
+ _check(is_equal_approx(20.0 + InventorySystem.equipment_stat(equipment, "attack"), 32.0), "équipement : bonus d’attaque")
+ _check(is_equal_approx(CombatSystem.apply_damage(100, 20, InventorySystem.equipment_stat({"weapon":"", "armor":"armure_cuir"}, "defense")), 86), "équipement : défense appliquée aux dégâts")
+ _check(InventorySystem.unequip(items, equipment, "weapon") and items.size() == 2, "équipement : retrait restaure l’objet")
+ _check(not InventorySystem.equip(items, equipment, "objet_inconnu"), "équipement : refuse objet sans emplacement")
+
 func _test_damage_and_reactions() -> void:
  _check(is_equal_approx(CombatSystem.apply_damage(100, 25, 5), 80), "combat : défense")
  _check(is_equal_approx(CombatSystem.apply_damage(10, 99), 0), "combat : bornes PV")

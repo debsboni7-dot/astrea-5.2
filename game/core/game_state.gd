@@ -9,6 +9,7 @@ var chests: Dictionary = {}
 var player_hp := 100.0
 var max_hp := 100.0
 var clock_minutes := 8 * 60
+var dialogue_open := false
 
 func add_xp(amount: int) -> void:
 	xp += maxi(0, amount)

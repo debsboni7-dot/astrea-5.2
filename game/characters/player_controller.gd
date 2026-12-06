@@ -17,8 +17,14 @@ func _ready() -> void:
  add_to_group("player")
  Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func attack_damage() -> float:
+ return 20.0 + InventorySystem.equipment_stat(GameState.equipment, "attack")
+
+func defense_rating() -> float:
+ return InventorySystem.equipment_stat(GameState.equipment, "defense")
+
 func take_damage(amount: float) -> void:
- hp = CombatSystem.apply_damage(hp, amount)
+ hp = CombatSystem.apply_damage(hp, amount, defense_rating())
  GameState.player_hp = hp
  EventBus.health_changed.emit(hp, GameState.max_hp)
 
@@ -28,9 +34,13 @@ func _unhandled_input(event: InputEvent) -> void:
  if event.is_action_pressed("attack"):
   var enemy := get_tree().get_first_node_in_group("enemies")
   if enemy != null and global_position.distance_to(enemy.global_position) < 3.0:
-   enemy.take_damage(20.0, "physical")
+   enemy.take_damage(attack_damage(), "physical")
 
 func _physics_process(delta: float) -> void:
+ if GameState.dialogue_open:
+  velocity.x = 0.0; velocity.z = 0.0
+  move_and_slide()
+  return
  if not is_on_floor(): velocity.y -= gravity * delta
  elif Input.is_action_just_pressed("jump"): velocity.y = jump_velocity
  var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
