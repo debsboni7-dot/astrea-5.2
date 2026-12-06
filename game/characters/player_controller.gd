@@ -48,7 +48,10 @@ func _physics_process(delta: float) -> void:
  elif Input.is_action_just_pressed("jump"): velocity.y = jump_velocity
  var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
  var direction := (transform.basis * Vector3(axis.x, 0, axis.y)).normalized()
- if direction.length_squared() > 0.01: look_at(global_position + direction, Vector3.UP)
+ # global_transform/look_at requires the node to be in the scene tree. Physics
+ # callbacks can be invoked while a freshly-instantiated player is still detached.
+ if direction.length_squared() > 0.01 and is_inside_tree():
+  look_at(global_position + direction, Vector3.UP)
  if Input.is_action_just_pressed("dodge") and stamina >= 20.0:
   stamina -= 20.0; dodge_left = 0.22
  if dodge_left > 0.0:
